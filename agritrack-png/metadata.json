@@ -1,0 +1,11 @@
+{
+  "name": "AgriTrack PNG",
+  "description": "An online asset management and livestock tracking platform for agriculture co-operatives, farms, and plantations in Papua New Guinea.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

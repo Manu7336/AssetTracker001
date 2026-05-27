@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "organization": {
+      "title": "Organization",
+      "description": "Farms, assets and members are scoped to organizations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "createdAt"]
+    },
+    "user": {
+      "title": "User",
+      "description": "Profile and role matching Firebase Auth user UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "orgId": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Manager", "Staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "orgId", "role", "createdAt"]
+    },
+    "farm": {
+      "title": "Farm",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "name": { "type": "string" },
+        "province": { "type": "string" },
+        "district": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "size": { "type": "number" },
+        "owner": { "type": "string" },
+        "type": { "type": "string", "enum": ["Livestock", "Agriculture", "Mixed Farming", "Fisheries"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "name", "province", "district", "latitude", "longitude", "size", "owner", "type", "createdAt"]
+    },
+    "asset": {
+      "title": "Asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Machinery", "Vehicles", "Equipment", "Solar Systems", "Water Tanks", "Irrigation Systems", "Feed Mixers"] },
+        "serialNumber": { "type": "string" },
+        "purchaseDate": { "type": "string" },
+        "purchaseCost": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "assignedFarmId": { "type": "string" },
+        "assignedStaffId": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Maintenance", "Lost", "Retired"] },
+        "condition": { "type": "string", "enum": ["Excellent", "Good", "Fair", "Poor"] },
+        "lastServiceDate": { "type": "string" },
+        "nextServiceDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "name", "category", "status", "condition", "assignedFarmId", "createdAt"]
+    },
+    "livestock": {
+      "title": "Livestock",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "rfidTag": { "type": "string" },
+        "qrTag": { "type": "string" },
+        "breed": { "type": "string" },
+        "category": { "type": "string", "enum": ["Cattle", "Pigs", "Goats", "Sheep", "Poultry"] },
+        "sex": { "type": "string", "enum": ["Male", "Female"] },
+        "birthDate": { "type": "string" },
+        "weight": { "type": "number" },
+        "farmId": { "type": "string" },
+        "paddock": { "type": "string" },
+        "healthStatus": { "type": "string", "enum": ["Healthy", "Sick", "Under Treatment", "Quarantined"] },
+        "vaccinationRecords": { "type": "array" },
+        "medicalTreatments": { "type": "array" },
+        "breedingHistory": { "type": "array" },
+        "purchasePrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "breed", "category", "sex", "farmId", "healthStatus", "createdAt"]
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "assetId": { "type": "string" },
+        "date": { "type": "string" },
+        "technician": { "type": "string" },
+        "description": { "type": "string" },
+        "cost": { "type": "number" },
+        "status": { "type": "string", "enum": ["Scheduled", "In Progress", "Completed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "assetId", "date", "description", "status", "createdAt"]
+    },
+    "inspection": {
+      "title": "Inspection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["farm", "asset", "livestock"] },
+        "submittedById": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "notes": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "photoUrl": { "type": "string" }
+      },
+      "required": ["id", "orgId", "targetId", "targetType", "submittedById", "submittedByName", "notes", "timestamp"]
+    },
+    "activity": {
+      "title": "Activity",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orgId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "userId", "userName", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/organizations/{orgId}": {
+      "schema": "organization",
+      "description": "Organizations inside AgriTrack."
+    },
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User account profiles with associated role and organization."
+    },
+    "/farms/{farmId}": {
+      "schema": "farm",
+      "description": "Farms details within PNG provinces."
+    },
+    "/assets/{assetId}": {
+      "schema": "asset",
+      "description": "Assets belonging to any farm in an organization."
+    },
+    "/livestock/{livestockId}": {
+      "schema": "livestock",
+      "description": "Livestock animals, medical files and vaccination tables."
+    },
+    "/maintenance/{maintenanceId}": {
+      "schema": "maintenance",
+      "description": "Repairs, regular intervals, costs, and statuses."
+    },
+    "/inspections/{inspectionId}": {
+      "schema": "inspection",
+      "description": "Submitted reports and checklist evaluations from staff on-field."
+    },
+    "/activities/{activityId}": {
+      "schema": "activity",
+      "description": "Historical audit logs for an organization."
+    }
+  }
+}

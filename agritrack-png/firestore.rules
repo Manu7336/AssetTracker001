@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Dynamic Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function getUserOrgId() {
+      return getUserData().orgId;
+    }
+
+    function getUserRole() {
+      return getUserData().role;
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() && getUserOrgId() == orgId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Organizations Collection
+    match /organizations/{orgId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && isOrgMember(orgId);
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && isOrgMember(orgId) && (getUserRole() == 'Admin');
+      allow delete: if false;
+    }
+
+    // 2. Users Collection
+    match /users/{userId} {
+      allow get: if isSignedIn() && (userId == request.auth.uid || getUserOrgId() == resource.data.orgId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && userId == request.auth.uid;
+      allow update: if isSignedIn() && (userId == request.auth.uid || (getUserRole() == 'Admin' && getUserOrgId() == incomeOrgId(incoming())));
+      allow delete: if isSignedIn() && getUserRole() == 'Admin' && getUserOrgId() == resource.data.orgId;
+    }
+    
+    function incomeOrgId(data) {
+      return data.orgId;
+    }
+
+    // 3. Farms Collection
+    match /farms/{farmId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow update: if isSignedIn() && isOrgMember(existing().orgId) && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow delete: if isSignedIn() && isOrgMember(existing().orgId) && (getUserRole() == 'Admin');
+    }
+
+    // 4. Assets Collection
+    match /assets/{assetId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow update: if isSignedIn() && isOrgMember(existing().orgId) && isOrgMember(incoming().orgId) && (
+        getUserRole() == 'Admin' || 
+        getUserRole() == 'Manager' || 
+        (getUserRole() == 'Staff' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'condition', 'notes', 'lastServiceDate']))
+      );
+      allow delete: if isSignedIn() && isOrgMember(existing().orgId) && (getUserRole() == 'Admin');
+    }
+
+    // 5. Livestock Collection
+    match /livestock/{livestockId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow update: if isSignedIn() && isOrgMember(existing().orgId) && isOrgMember(incoming().orgId) && (
+        getUserRole() == 'Admin' || 
+        getUserRole() == 'Manager' || 
+        getUserRole() == 'Staff'
+      );
+      allow delete: if isSignedIn() && isOrgMember(existing().orgId) && (getUserRole() == 'Admin');
+    }
+
+    // 6. Maintenance Tasks Collection
+    match /maintenance/{maintenanceId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow update: if isSignedIn() && isOrgMember(existing().orgId) && isOrgMember(incoming().orgId) && (
+        getUserRole() == 'Admin' || 
+        getUserRole() == 'Manager' || 
+        getUserRole() == 'Staff'
+      );
+      allow delete: if isSignedIn() && isOrgMember(existing().orgId) && (getUserRole() == 'Admin');
+    }
+
+    // 7. Inspections Collection
+    match /inspections/{inspectionId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId);
+      allow update: if isSignedIn() && isOrgMember(existing().orgId) && isOrgMember(incoming().orgId) && (getUserRole() == 'Admin' || getUserRole() == 'Manager');
+      allow delete: if isSignedIn() && isOrgMember(existing().orgId) && (getUserRole() == 'Admin');
+    }
+
+    // 8. Activities / Logs Collection
+    match /activities/{activityId} {
+      allow read: if isSignedIn() && isOrgMember(resource.data.orgId);
+      allow create: if isSignedIn() && isOrgMember(incoming().orgId);
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
